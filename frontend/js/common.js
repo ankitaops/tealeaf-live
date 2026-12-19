@@ -119,15 +119,7 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
     }
 
     window.addToBag = async function (product, qty = 1) {
-        try {
-            const updated = await apiFetch('/api/cart', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...product, quantity: qty })
-            });
-            localStorage.setItem(BAG_KEY, JSON.stringify(bag));
-            updateCartBadge();
-        } catch {
+         {
             const bag = getLocalBag();
             const existing = bag.find((i) => i.name === product.name);
             if (existing) existing.quantity += qty;
