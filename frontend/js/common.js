@@ -171,6 +171,8 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
                 </div>
             `;
         }
+        updateCartBadge()
+        ;
 
         const footerMount = document.getElementById('common-footer');
         if (footerMount) {
