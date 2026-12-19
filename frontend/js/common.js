@@ -112,7 +112,7 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
     }
 
     async function updateCartBadge() {
-        const bag = await getCart();
+        const bag = getLocalBag();
         const count = bag.reduce((sum, item) => sum + (item.quantity || 1), 0);
         const badge = document.getElementById('tl-bag-badge');
         if (badge) badge.textContent = count;
@@ -161,7 +161,7 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
                         <button class="tl-icon-btn" id="tl-search-toggle" title="Search">🕵️</button>
                         <button class="tl-icon-btn" id="tl-profile-toggle" title="Profile">🙋‍♀️</button>
                         <a class="tl-icon-btn" href="cart.html" title="Cart">
-                            🧺 Cart (<span id="tl-bag-badge">0</span>)
+                            🛒 Cart (<span id="tl-bag-badge">0</span>)
                         </a>
                     </div>
                 </header>
