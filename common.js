@@ -95,6 +95,7 @@ window.TEALEAF_PRODUCTS = [
             });
         }
         saveBag(bag);
+        updateBagBadge();
         showToast('Added to Bag');
     };
 
