@@ -116,11 +116,14 @@ window.TEALEAF_PRODUCTS = [
                     <a href="Benefits.html" class="${page === 'Benefits.html' ? 'active' : ''}">Benefits</a>
                     <a href="contact.html" class="${page === 'contact.html' ? 'active' : ''}">Contact</a>
                 </nav>
-                <div class="tl-icons">
-                    <button class="tl-icon-btn" id="tl-search-toggle" title="Search">🕵️</button>
-<button class="tl-icon-btn" id="tl-profile-toggle" title="Profile">🙋‍♀️</button>
-<a class="tl-icon-btn tl-cart-link" href="cart.html" title="My Bag">🧺 <span class="tl-cart-count">0</span></a>
-                    
+                 <div class="tl-icons">
+                        <button class="tl-icon-btn" id="tl-search-toggle" title="Search">🕵️</button>
+                        <button class="tl-icon-btn" id="tl-profile-toggle" title="Profile">🙋‍♀️</button>
+                        <a class="tl-icon-btn" href="cart.html" title="Cart">
+                            🛒 Cart (<span id="tl-bag-badge">0</span>)
+                        </a>
+                
+                   
                 </div>
             </header>
             <div class="tl-search-bar" id="tl-search-bar">
@@ -252,6 +255,7 @@ window.TEALEAF_PRODUCTS = [
 
     document.addEventListener('DOMContentLoaded', () => {
         injectHeaderAndFooter();
+        updateBagBadge();
         setupSearch();
         setupProfileModal();
         updateBagBadge();
