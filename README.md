@@ -1,23 +1,20 @@
 # 🍃 TeaLeaf - Fresh Tea, Delivered
 
-TeaLeaf ek modern tea e-commerce website hai, jahan user fresh tea browse kar sakta hai, cart me add kar sakta hai aur checkout kar sakta hai.
+*TeaLeaf is a modern tea e-commerce website where users can browse fresh tea, add it to the cart, and checkout easily.*
 
-## ✨ Features
-
-- 🛍️ Tea products browse karo
-- 🛒 Cart me add / remove
+✨ *Features*
+- 🛍️ Browse tea products
+- 🛒 Add / remove items from cart
 - 💳 Easy checkout
-- 👨‍💼 Admin panel - products manage karo
-- 📱 Mobile friendly design
+- 👨‍💼 Admin panel - manage products
+- 📱 Mobile-friendly design
 
-## 🛠️ Tech Stack
-
+🛠️ *Tech Stack*
 - Frontend - HTML, CSS, JavaScript
-- Backend - Node.js / Express
+- Backend - http://Node.js / Express
 - Database - MongoDB
 
-## 🚀 Kaise Chalaye
-
+## 🚀 How to run
 ```bash
 cd backend
 npm install
