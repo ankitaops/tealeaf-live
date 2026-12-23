@@ -27,6 +27,67 @@
         }
         .filters button.selected { background: #2d6a4f; color: #fff; }
         .sort-select { padding: 8px 14px; border-radius: 20px; border: 1px solid #2d6a4f; color: #1b4332; }
+        .mobile-cat-toggle { display: none; }
+        .sort-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 768px) {
+            .shop-hero { padding: 20px 14px; }
+            .shop-hero h1 { font-size: 22px; }
+            .shop-controls {
+                position: relative;
+                flex-wrap: nowrap;
+                gap: 6px;
+                margin-top: 10px;
+                align-items: center;
+            }
+            .mobile-cat-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 5px 10px;
+                border-radius: 16px;
+                border: 1px solid #2d6a4f;
+                background: #fff;
+                color: #2d6a4f;
+                font-weight: 700;
+                font-size: 13px;
+                cursor: pointer;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .filters {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                z-index: 50;
+                background: #fff;
+                border: 1px solid #d8e6dc;
+                border-radius: 10px;
+                padding: 8px;
+                margin-top: 6px;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+                flex-direction: column;
+                min-width: 160px;
+            }
+            .filters.open { display: flex; }
+            .filters button {
+                padding: 6px 12px;
+                font-size: 12px;
+                text-align: left;
+                border-radius: 8px;
+            }
+            .sort-group {
+                flex-wrap: nowrap;
+                gap: 6px;
+                margin-left: auto;
+            }
+            .sort-select {
+                padding: 5px 8px;
+                font-size: 12px;
+                border-radius: 16px;
+                max-width: 120px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -40,6 +101,7 @@
 
 <main class="tl-container">
     <div class="shop-controls">
+        <button type="button" class="mobile-cat-toggle" id="mobile-cat-toggle" aria-label="Categories">☰</button>
         <div class="filters" id="category-filters">
             <button class="selected" data-cat="All">All</button>
             <button data-cat="Green Tea">Green Tea</button>
@@ -48,7 +110,7 @@
             <button data-cat="Chamomile">Chamomile</button>
         </div>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div class="sort-group">
             <select id="sort-select" class="sort-select">
                 <option value="">Sort: Default</option>
                 <option value="low">Price: Low to High</option>
@@ -79,12 +141,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     const urlCat = new URLSearchParams(window.location.search).get('category');
     let activeCat = urlCat || 'All';
 
+    const mobileCatToggle = document.getElementById('mobile-cat-toggle');
+    const categoryFilters = document.getElementById('category-filters');
+    if (mobileCatToggle && categoryFilters) {
+        mobileCatToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            categoryFilters.classList.toggle('open');
+        });
+        document.addEventListener('click', (e) => {
+            if (!categoryFilters.contains(e.target) && e.target !== mobileCatToggle) {
+                categoryFilters.classList.remove('open');
+            }
+        });
+    }
+
     btns.forEach((b) => {
         b.classList.toggle('selected', b.dataset.cat.toLowerCase() === activeCat.toLowerCase());
         b.addEventListener('click', () => {
             btns.forEach((x) => x.classList.remove('selected'));
             b.classList.add('selected');
             activeCat = b.dataset.cat;
+            if (categoryFilters) categoryFilters.classList.remove('open');
             loadShop();
         });
     });
