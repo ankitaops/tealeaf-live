@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TeaLeaf - Herbal Tea</title>
     <link rel="stylesheet" href="common.css">
     <style>
@@ -41,6 +41,8 @@
             font-weight: 700;
         }
         .cat-card:hover { background: #2d6a4f; color: #fff; }
+
+
     </style>
 </head>
 <body>
@@ -52,12 +54,19 @@
     <h1>Premium Herbal Tea <span>Crafted</span> for Everyday Wellness.</h1>
     <p>Pure ingredients. Natural goodness. Free delivery on orders above ₹499.</p>
     <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="shop.html" class="tl-btn">Shop Now →</a>
+        <a href="shop.html" class="tl-btn">Order Now →</a>
         <a href="Benefits.html" class="tl-btn tl-btn-outline">Explore Benefits</a>
     </div>
 </section>
 
-<main class="tl-container">
+<nav class="tl-mobile-tabs" aria-label="Mobile sections">
+    <button class="tl-mobile-tab active" data-tab="menu">Menu</button>
+    <button class="tl-mobile-tab" data-tab="about">About</button>
+    <button class="tl-mobile-tab" data-tab="reviews">Reviews</button>
+    <button class="tl-mobile-tab" data-tab="contact">Contact</button>
+</nav>
+
+<main class="tl-container tl-mobile-tab-panel active" data-tab-panel="menu">
     <h2 style="color:#1b4332;margin-bottom:6px;">Shop by Category</h2>
     <div class="cat-grid">
         <a class="cat-card" href="shop.html?category=Green%20Tea">🍵 Green Tea</a>
@@ -69,6 +78,48 @@
     <h2 style="color:#1b4332;margin-top:44px;margin-bottom:6px;">Best Sellers</h2>
     <div class="tl-products-grid" id="home-products"></div>
 </main>
+
+<section class="tl-container tl-mobile-only-section tl-mobile-tab-panel" data-tab-panel="about">
+    <h2 style="color:#1b4332;margin-bottom:8px;">About TeaLeaf</h2>
+    <p style="font-size:13px;color:#444;">100% natural herbal teas crafted for everyday wellness.</p>
+    <button class="tl-accordion-btn" type="button">Read Our Story <span>+</span></button>
+    <div class="tl-accordion-content">
+        <p>TeaLeaf sources pure, chemical-free botanicals and whole tea leaves directly from trusted Indian gardens. Every blend is crafted to boost immunity, aid digestion, and bring calm to your daily routine.</p>
+    </div>
+</section>
+
+<section class="tl-container tl-mobile-only-section tl-mobile-tab-panel" data-tab-panel="reviews">
+    <h2 style="color:#1b4332;margin-bottom:8px;">Customer Reviews</h2>
+    <div class="tl-hscroll-grid">
+        <article class="tl-card">
+            <div class="tl-card-body">
+                <p style="color:#f4a261;font-size:12px;">★★★★★</p>
+                <h3 class="tl-card-title">Ananya S.</h3>
+                <p class="tl-card-desc">Fresh aroma and very soothing Green Tea. My daily morning favourite!</p>
+            </div>
+        </article>
+        <article class="tl-card">
+            <div class="tl-card-body">
+                <p style="color:#f4a261;font-size:12px;">★★★★★</p>
+                <h3 class="tl-card-title">Rohan M.</h3>
+                <p class="tl-card-desc">Masala Chai tastes authentic and rich. Fast delivery too.</p>
+            </div>
+        </article>
+        <article class="tl-card">
+            <div class="tl-card-body">
+                <p style="color:#f4a261;font-size:12px;">★★★★☆</p>
+                <h3 class="tl-card-title">Priya K.</h3>
+                <p class="tl-card-desc">Chamomile Tea helps me unwind every night before sleep.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="tl-container tl-mobile-only-section tl-mobile-tab-panel" data-tab-panel="contact">
+    <h2 style="color:#1b4332;margin-bottom:8px;">Contact Us</h2>
+    <p style="font-size:13px;color:#444;margin-bottom:10px;">Have questions or bulk orders? Reach out anytime.</p>
+    <a href="contact.html" class="tl-btn" style="display:inline-block;font-size:13px;padding:8px 16px;">Open Contact Form →</a>
+</section>
 
 <div id="common-footer"></div>
 

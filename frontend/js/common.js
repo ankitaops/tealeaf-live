@@ -308,10 +308,48 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
         });
     }
 
+    function setupMobileEnhancements() {
+        // Sticky bottom WhatsApp Order button (shown only on mobile via CSS)
+        if (!document.querySelector('.tl-whatsapp-bar')) {
+            const bar = document.createElement('div');
+            bar.className = 'tl-whatsapp-bar';
+            bar.innerHTML = `<a class="tl-whatsapp-btn" href="https://wa.me/919876543210?text=Hi%20TeaLeaf%2C%20I%20would%20like%20to%20order%20herbal%20tea." target="_blank" rel="noopener">💬 WhatsApp Order</a>`;
+            document.body.appendChild(bar);
+        }
+
+        // Mobile sticky top tabs (show one section at a time)
+        const tabs = document.querySelectorAll('.tl-mobile-tab');
+        const panels = document.querySelectorAll('.tl-mobile-tab-panel');
+        if (tabs.length && panels.length) {
+            tabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+                    tabs.forEach((t) => t.classList.remove('active'));
+                    panels.forEach((p) => p.classList.remove('active'));
+                    tab.classList.add('active');
+                    const panel = document.querySelector(`.tl-mobile-tab-panel[data-tab-panel="${target}"]`);
+                    if (panel) panel.classList.add('active');
+                });
+            });
+        }
+
+        // Accordions (collapsed by default on mobile)
+        document.querySelectorAll('.tl-accordion-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const content = btn.nextElementSibling;
+                if (!content) return;
+                const isOpen = content.classList.toggle('open');
+                const icon = btn.querySelector('span');
+                if (icon) icon.textContent = isOpen ? '−' : '+';
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         injectHeaderFooter();
         setupSearch();
         setupProfileModal();
         updateCartBadge();
+        setupMobileEnhancements();
     });
 })();

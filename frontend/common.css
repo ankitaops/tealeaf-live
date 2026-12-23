@@ -241,7 +241,212 @@ body {
 }
 .tl-toast.show { opacity: 1; transform: translateY(0); }
 
-@media (max-width: 768px) {
-    .tl-header { justify-content: center; text-align: center; }
-    .tl-nav { gap: 12px; justify-content: center; }
+/* Mobile-only elements hidden on desktop */
+.tl-mobile-tabs,
+.tl-whatsapp-bar,
+.tl-mobile-only-section {
+    display: none;
 }
+
+.tl-accordion-btn {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    body {
+        font-size: 14px;
+        padding-bottom: 64px;
+    }
+
+    .tl-header {
+        justify-content: space-between;
+        padding: 10px 4%;
+        gap: 8px;
+    }
+    .tl-logo { font-size: 19px; }
+    .tl-logo small { font-size: 9px; }
+    .tl-nav { gap: 10px; justify-content: center; }
+    .tl-nav a { font-size: 13px; }
+    .tl-icon-btn { font-size: 15px; padding: 4px 8px; }
+
+    .tl-container {
+        padding: 16px 4%;
+    }
+    .tl-container h2 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    /* Short Hero on Mobile */
+    .hero {
+        padding: 18px 4% !important;
+        min-height: auto !important;
+    }
+    .hero .tagline,
+    .hero .tl-btn-outline {
+        display: none !important;
+    }
+    .hero h1 {
+        font-size: 22px !important;
+        margin-bottom: 6px !important;
+        line-height: 1.2 !important;
+    }
+    .hero p {
+        font-size: 13px !important;
+        margin-bottom: 12px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .hero .tl-btn {
+        padding: 8px 18px;
+        font-size: 13px;
+    }
+
+    /* Sticky Top Tabs on Mobile */
+    .tl-mobile-tabs {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        background: #ffffff;
+        border-bottom: 2px solid #e6efe9;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .tl-mobile-tab {
+        flex: 1;
+        padding: 10px 4px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1b4332;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+    }
+    .tl-mobile-tab.active {
+        color: #2d6a4f;
+        border-bottom-color: #2d6a4f;
+        background: #f4f8f5;
+    }
+
+    /* Show only one section at a time on mobile */
+    .tl-mobile-tab-panel {
+        display: none;
+    }
+    .tl-mobile-tab-panel.active {
+        display: block;
+    }
+
+    /* 2-column cards with horizontal scroll on mobile */
+    .tl-products-grid,
+    .cat-grid,
+    .tl-hscroll-grid {
+        display: grid !important;
+        grid-template-columns: none !important;
+        grid-auto-flow: column !important;
+        grid-auto-columns: calc(50% - 6px) !important;
+        gap: 12px !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .tl-products-grid > *,
+    .cat-grid > *,
+    .tl-hscroll-grid > * {
+        scroll-snap-align: start;
+    }
+
+    .tl-card-img {
+        height: 120px;
+    }
+    .tl-card-body {
+        padding: 10px;
+    }
+    .tl-card-title {
+        font-size: 14px;
+    }
+    .tl-card-desc {
+        font-size: 12px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 8px;
+    }
+    .tl-price {
+        font-size: 14px;
+    }
+    .tl-card-bottom .tl-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    /* Accordion for long text, collapsed by default on mobile */
+    .tl-accordion-btn {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        background: #f4f8f5;
+        border: 1px solid #d8e6dc;
+        border-radius: 8px;
+        color: #1b4332;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        margin-top: 8px;
+    }
+    .tl-accordion-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.25s ease;
+        font-size: 13px;
+        color: #444;
+    }
+    .tl-accordion-content.open {
+        max-height: 500px;
+        padding: 10px 4px;
+    }
+
+    /* Sticky Bottom WhatsApp Order Button */
+    .tl-whatsapp-bar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 9990;
+        background: #ffffff;
+        padding: 8px 4%;
+        border-top: 1px solid #e6efe9;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+    }
+    .tl-whatsapp-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: #25D366;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .tl-footer {
+        padding: 20px 12px;
+        margin-top: 24px;
+    }
+    .tl-footer p {
+        font-size: 12px;
+    }
+}
+
+
