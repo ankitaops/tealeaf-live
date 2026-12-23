@@ -143,6 +143,10 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
                         <div>🍃 Tea<span>Leaf</span></div>
                         <small>Pure by Nature</small>
                     </a>
+                    <div class="tl-mobile-left">
+                        <a href="index.html" class="tl-mobile-home ${page === 'index.html' ? 'active' : ''}">Home</a>
+                        <button class="tl-hamburger" id="tl-hamburger" type="button" aria-label="Open menu">☰</button>
+                    </div>
                     <nav class="tl-nav">
                         <a href="index.html" class="${page === 'index.html' ? 'active' : ''}">Home</a>
                         <a href="shop.html" class="${page === 'shop.html' ? 'active' : ''}">Shop</a>
@@ -154,10 +158,23 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
                         <button class="tl-icon-btn" id="tl-search-toggle" title="Search">🕵️</button>
                         <button class="tl-icon-btn" id="tl-profile-toggle" title="Profile">🙋‍♀️</button>
                         <a class="tl-icon-btn" href="cart.html" title="Cart">
-                            🛒 Cart (<span id="tl-bag-badge">0</span>)
+                            🛒 <span class="tl-cart-label">Cart </span>(<span id="tl-bag-badge">0</span>)
                         </a>
                     </div>
                 </header>
+                <div class="tl-drawer-backdrop" id="tl-drawer-backdrop"></div>
+                <aside class="tl-drawer" id="tl-drawer" aria-label="Mobile Navigation">
+                    <div class="tl-drawer-head">
+                        <span>🍃 TeaLeaf</span>
+                        <button class="tl-drawer-close" id="tl-drawer-close" type="button" aria-label="Close menu">&times;</button>
+                    </div>
+                    <nav class="tl-drawer-links">
+                        <a href="shop.html" class="${page === 'shop.html' ? 'active' : ''}">Shop</a>
+                        <a href="orders.html" class="${page === 'orders.html' ? 'active' : ''}">My Orders</a>
+                        <a href="About_us.html" class="${page === 'About_us.html' ? 'active' : ''}">About Us</a>
+                        <a href="contact.html" class="${page === 'contact.html' ? 'active' : ''}">Contact</a>
+                    </nav>
+                </aside>
                 <div class="tl-search-bar" id="tl-search-bar">
                     <input type="search" id="tl-live-search" placeholder="Search tea by name (e.g. Green Tea, Masala Chai)...">
                     <div class="tl-search-results" id="tl-search-results"></div>
@@ -309,6 +326,24 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
     }
 
     function setupMobileEnhancements() {
+        // Mobile side drawer
+        const hamburger = document.getElementById('tl-hamburger');
+        const drawer = document.getElementById('tl-drawer');
+        const backdrop = document.getElementById('tl-drawer-backdrop');
+        const closeBtn = document.getElementById('tl-drawer-close');
+        if (hamburger && drawer && backdrop) {
+            const closeDrawer = () => {
+                drawer.classList.remove('open');
+                backdrop.classList.remove('open');
+            };
+            hamburger.addEventListener('click', () => {
+                drawer.classList.add('open');
+                backdrop.classList.add('open');
+            });
+            backdrop.addEventListener('click', closeDrawer);
+            if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+        }
+
         // Sticky bottom WhatsApp Order button (shown only on mobile via CSS)
         if (!document.querySelector('.tl-whatsapp-bar')) {
             const bar = document.createElement('div');
