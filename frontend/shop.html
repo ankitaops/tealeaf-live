@@ -130,6 +130,8 @@
 
 <div id="common-footer"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
 <script src="js/common.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
@@ -170,11 +172,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     ratingSelect.addEventListener('change', loadShop);
 
     async function loadShop() {
-        const items = await window.TeaLeaf.getProducts({
-            category: activeCat,
-            sort: sortSelect.value,
-            minRating: ratingSelect.value
-        });
+        let items = [];
+        try {
+            items = await window.TeaLeaf.getProducts({
+                category: activeCat,
+                sort: sortSelect.value,
+                minRating: ratingSelect.value
+            });
+        } catch (err) {
+            grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:30px;color:#c92a2a;font-weight:600;">Failed to load products: ${err.message}</p>`;
+            return;
+        }
 
         if (!items.length) {
             grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:30px;color:#2d6a4f;font-weight:600;">No tea found</p>';

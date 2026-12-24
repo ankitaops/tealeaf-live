@@ -91,7 +91,11 @@
                     <input type="hidden" id="edit-id">
                     <input class="input" id="p-name" placeholder="Product Name" required>
                     <input class="input" id="p-price" type="number" placeholder="Price (₹)" required>
-                    <input class="input" id="p-image" placeholder="Image URL (optional)">
+                    <div id="image-paste-box" tabindex="0" style="border:2px dashed #52b788;border-radius:10px;padding:24px;text-align:center;cursor:pointer;background:#0f1f17;color:#b7e4c7;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;outline:none;">
+                        <span id="paste-placeholder">Paste image here (Ctrl+V) or click to choose an image</span>
+                        <img id="image-preview" class="hidden" style="max-width:100%;max-height:220px;border-radius:8px;object-fit:contain;" alt="Preview">
+                    </div>
+                    <input type="file" id="p-image-file" accept="image/*" class="hidden">
                     <select class="input" id="p-category" required>
                         <option value="Green Tea">Green Tea</option>
                         <option value="Herbal Tea">Herbal Tea</option>
@@ -137,6 +141,8 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../frontend/js/supabase-config.js"></script>
 <script>
 const AUTH_KEY = 'tealeaf_admin_logged_in';
 const loginScreen = document.getElementById('login-screen');
@@ -196,28 +202,108 @@ async function loadAllData() {
     loadOrders();
 }
 
-async function loadProducts() {
-    const res = await fetch('/api/products');
-    const items = await res.json();
-    document.getElementById('products-tbody').innerHTML = items.map((p) => `
-        <tr>
-            <td><img class="thumb" src="${p.image}" alt="${p.name}"></td>
-            <td>${p.name}</td>
-            <td>${p.category}</td>
-            <td>₹${Number(p.price).toLocaleString('en-IN')}</td>
-            <td>
-                <button class="btn btn-sm" onclick='startEdit(${JSON.stringify(p)})'>Edit</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
-            </td>
-        </tr>
-    `).join('') || '<tr><td colspan="5">No products found.</td></tr>';
+let currentImageBase64 = '';
+window._adminProducts = [];
+
+const pasteBox = document.getElementById('image-paste-box');
+const fileInput = document.getElementById('p-image-file');
+const previewImg = document.getElementById('image-preview');
+const pastePlaceholder = document.getElementById('paste-placeholder');
+
+function showImagePreview(dataUrl) {
+    currentImageBase64 = dataUrl || '';
+    if (currentImageBase64) {
+        previewImg.src = currentImageBase64;
+        previewImg.classList.remove('hidden');
+        pastePlaceholder.textContent = 'Image ready (paste or click to replace)';
+    } else {
+        previewImg.src = '';
+        previewImg.classList.add('hidden');
+        pastePlaceholder.textContent = 'Paste image here (Ctrl+V) or click to choose an image';
+    }
 }
 
-window.startEdit = (p) => {
+function compressAndSetImage(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+            const maxW = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL('image/jpeg', 0.8);
+            showImagePreview(compressed);
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+pasteBox.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) {
+        compressAndSetImage(e.target.files[0]);
+    }
+});
+
+document.addEventListener('paste', (e) => {
+    const addTab = document.getElementById('tab-add-product');
+    if (addTab.classList.contains('hidden')) return;
+    const items = (e.clipboardData || e.originalEvent.clipboardData)?.items;
+    if (!items) return;
+    for (const item of items) {
+        if (item.type.indexOf('image') !== -1) {
+            e.preventDefault();
+            compressAndSetImage(item.getAsFile());
+            break;
+        }
+    }
+});
+
+async function loadProducts() {
+    const tbody = document.getElementById('products-tbody');
+    try {
+        const { data: items, error } = await window.supabaseClient
+            .from('products')
+            .select('*')
+            .order('created_at', { ascending: false });
+        if (error) throw new Error(error.message);
+
+        window._adminProducts = items || [];
+        tbody.innerHTML = window._adminProducts.map((p, idx) => `
+            <tr>
+                <td><img class="thumb" src="${p.image_url || ''}" alt="${p.name}"></td>
+                <td>${p.name}</td>
+                <td>${p.category}</td>
+                <td>₹${Number(p.price).toLocaleString('en-IN')}</td>
+                <td>
+                    <button class="btn btn-sm" onclick="startEdit(${idx})">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="5">No products found.</td></tr>';
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#ff6b6b;">Failed to load products: ${err.message}</td></tr>`;
+    }
+}
+
+window.startEdit = (idx) => {
+    const p = window._adminProducts[idx];
+    if (!p) return;
     document.getElementById('edit-id').value = p.id;
     document.getElementById('p-name').value = p.name;
     document.getElementById('p-price').value = p.price;
-    document.getElementById('p-image').value = p.image;
+    showImagePreview(p.image_url || '');
     document.getElementById('p-category').value = p.category;
     document.getElementById('p-desc').value = p.description || '';
     document.getElementById('form-title').textContent = 'Edit Product';
@@ -231,6 +317,7 @@ document.getElementById('p-cancel-btn').addEventListener('click', resetProductFo
 function resetProductForm() {
     document.getElementById('product-form').reset();
     document.getElementById('edit-id').value = '';
+    showImagePreview('');
     document.getElementById('form-title').textContent = 'Add New Product';
     document.getElementById('p-submit-btn').textContent = 'Add Product';
     document.getElementById('p-cancel-btn').classList.add('hidden');
@@ -238,67 +325,104 @@ function resetProductForm() {
 
 document.getElementById('product-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const statusEl = document.getElementById('p-status');
     const id = document.getElementById('edit-id').value;
     const payload = {
         name: document.getElementById('p-name').value.trim(),
         price: Number(document.getElementById('p-price').value),
-        image: document.getElementById('p-image').value.trim(),
+        image_url: currentImageBase64,
         category: document.getElementById('p-category').value,
         description: document.getElementById('p-desc').value.trim()
     };
 
-    const url = id ? `/api/products/${id}` : '/api/products';
-    const method = id ? 'PUT' : 'POST';
-    await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    document.getElementById('p-status').textContent = id ? 'Product updated!' : 'Product added to Shop!';
-    resetProductForm();
-    loadProducts();
+    try {
+        statusEl.style.color = '#95d5b2';
+        statusEl.textContent = 'Saving...';
+        if (id) {
+            const { error } = await window.supabaseClient.from('products').update(payload).eq('id', id);
+            if (error) throw new Error(error.message);
+            statusEl.textContent = 'Product updated!';
+        } else {
+            const { error } = await window.supabaseClient.from('products').insert([payload]);
+            if (error) throw new Error(error.message);
+            statusEl.textContent = 'Product added to Shop!';
+        }
+        resetProductForm();
+        loadProducts();
+    } catch (err) {
+        statusEl.style.color = '#ff6b6b';
+        statusEl.textContent = 'Error: ' + err.message;
+    }
 });
 
 window.deleteProduct = async (id) => {
-    await fetch(`/api/products/${id}`, { method: 'DELETE' });
+    const { error } = await window.supabaseClient.from('products').delete().eq('id', id);
+    if (error) alert('Failed to delete product: ' + error.message);
     loadProducts();
 };
 
 async function loadMessages() {
-    const res = await fetch('/api/contact');
-    const msgs = await res.json();
-    document.getElementById('messages-tbody').innerHTML = msgs.map((m) => `
-        <tr>
-            <td>${m.name}${!m.read ? '<span class="badge-new">New</span>' : ''}</td>
-            <td>${m.email}<br><small style="color:#95d5b2;">${m.phone || ''}</small></td>
-            <td>${m.message}</td>
-            <td>${new Date(m.createdAt).toLocaleDateString()}</td>
-            <td>
-                ${!m.read ? `<button class="btn btn-sm" onclick="markRead('${m.id}')">Mark Read</button>` : ''}
-                <button class="btn btn-danger btn-sm" onclick="deleteMsg('${m.id}')">Delete</button>
-            </td>
-        </tr>
-    `).join('') || '<tr><td colspan="5">No messages yet.</td></tr>';
+    const tbody = document.getElementById('messages-tbody');
+    try {
+        const { data: msgs, error } = await window.supabaseClient
+            .from('contact_messages')
+            .select('*')
+            .order('created_at', { ascending: false });
+        if (error) throw new Error(error.message);
+
+        tbody.innerHTML = (msgs || []).map((m) => `
+            <tr>
+                <td>${m.name}</td>
+                <td>${m.email}<br><small style="color:#95d5b2;">${m.phone || ''}</small></td>
+                <td>${m.message}</td>
+                <td>${m.created_at ? new Date(m.created_at).toLocaleDateString() : ''}</td>
+                <td>
+                    <button class="btn btn-danger btn-sm" onclick="deleteMsg('${m.id}')">Delete</button>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="5">No messages yet.</td></tr>';
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#ff6b6b;">Failed to load messages: ${err.message}</td></tr>`;
+    }
 }
 
-window.markRead = async (id) => {
-    await fetch(`/api/contact/${id}`, { method: 'PUT' });
-    loadMessages();
-};
-
 window.deleteMsg = async (id) => {
-    await fetch(`/api/contact/${id}`, { method: 'DELETE' });
+    const { error } = await window.supabaseClient.from('contact_messages').delete().eq('id', id);
+    if (error) alert('Failed to delete message: ' + error.message);
     loadMessages();
 };
 
 async function loadOrders() {
-    const res = await fetch('/api/orders');
-    const orders = await res.json();
-    document.getElementById('orders-tbody').innerHTML = orders.map((o) => `
-        <tr>
-            <td><strong>${o.orderId}</strong></td>
-            <td>${o.customerName}</td>
-            <td>₹${Number(o.total).toLocaleString('en-IN')}</td>
-            <td><span class="badge-new">${o.status || 'Placed'}</span></td>
-        </tr>
-    `).join('') || '<tr><td colspan="4">No orders yet.</td></tr>';
+    const tbody = document.getElementById('orders-tbody');
+    try {
+        const { data: orders, error } = await window.supabaseClient
+            .from('orders')
+            .select('*')
+            .order('created_at', { ascending: false });
+        if (error) throw new Error(error.message);
+
+        const statuses = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+        tbody.innerHTML = (orders || []).map((o) => `
+            <tr>
+                <td><strong>${o.id}</strong></td>
+                <td>${o.customer_name}<br><small style="color:#95d5b2;">${o.phone || ''}</small></td>
+                <td>₹${Number(o.total).toLocaleString('en-IN')}</td>
+                <td>
+                    <select class="input" style="padding:6px 10px;width:auto;" onchange="updateOrderStatus('${o.id}', this.value)">
+                        ${statuses.map((s) => `<option value="${s}" ${(o.status || 'Placed') === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="4">No orders yet.</td></tr>';
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:#ff6b6b;">Failed to load orders: ${err.message}</td></tr>`;
+    }
 }
+
+window.updateOrderStatus = async (id, status) => {
+    const { error } = await window.supabaseClient.from('orders').update({ status }).eq('id', id);
+    if (error) alert('Failed to update status: ' + error.message);
+};
 
 checkAuth();
 </script>

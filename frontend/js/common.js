@@ -74,26 +74,37 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
         return res.json();
     }
 
-    // --- Products ---
+    // --- Products (Supabase) ---
     async function getProducts(params = {}) {
-        const qs = new URLSearchParams(params).toString();
-        try {
-            const data = await apiFetch(`/api/products${qs ? '?' + qs : ''}`);
-            localStorage.setItem(PRODUCTS_KEY, JSON.stringify(data));
-            return data;
-        } catch {
-            let list = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || 'null') || [...window.TEALEAF_FALLBACK_PRODUCTS];
-            if (params.category && params.category !== 'All') {
-                list = list.filter((p) => p.category.toLowerCase() === params.category.toLowerCase());
-            }
-            if (params.minRating) {
-                list = list.filter((p) => (p.rating || 0) >= Number(params.minRating));
-            }
-            if (params.sort === 'low') list.sort((a, b) => a.price - b.price);
-            if (params.sort === 'high') list.sort((a, b) => b.price - a.price);
-            if (params.sort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-            return list;
+        if (!window.supabaseClient) {
+            throw new Error('Supabase client is not initialized.');
         }
+        const { data, error } = await window.supabaseClient
+            .from('products')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            throw new Error(error.message || 'Failed to load products from Supabase');
+        }
+
+        let list = (data || []).map((p) => ({
+            ...p,
+            image: p.image_url || 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=85',
+            rating: p.rating || 4.7,
+            reviewsCount: p.reviewsCount || 100
+        }));
+
+        if (params.category && params.category !== 'All') {
+            list = list.filter((p) => (p.category || '').toLowerCase() === params.category.toLowerCase());
+        }
+        if (params.minRating) {
+            list = list.filter((p) => (p.rating || 0) >= Number(params.minRating));
+        }
+        if (params.sort === 'low') list.sort((a, b) => Number(a.price) - Number(b.price));
+        if (params.sort === 'high') list.sort((a, b) => Number(b.price) - Number(a.price));
+        if (params.sort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        return list;
     }
 
     // --- Cart ---
