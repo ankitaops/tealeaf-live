@@ -205,6 +205,13 @@ async function loadAllData() {
 let currentImageBase64 = '';
 window._adminProducts = [];
 
+function getSupabase() {
+    if (!window.supabaseClient) {
+        throw new Error('Supabase client not initialized. Please check that js/supabase-config.js loaded.');
+    }
+    return window.supabaseClient;
+}
+
 const pasteBox = document.getElementById('image-paste-box');
 const fileInput = document.getElementById('p-image-file');
 const previewImg = document.getElementById('image-preview');
@@ -273,7 +280,7 @@ document.addEventListener('paste', (e) => {
 async function loadProducts() {
     const tbody = document.getElementById('products-tbody');
     try {
-        const { data: items, error } = await window.supabaseClient
+        const { data: items, error } = await getSupabase()
             .from('products')
             .select('*')
             .order('created_at', { ascending: false });
@@ -339,11 +346,11 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
         statusEl.style.color = '#95d5b2';
         statusEl.textContent = 'Saving...';
         if (id) {
-            const { error } = await window.supabaseClient.from('products').update(payload).eq('id', id);
+            const { error } = await getSupabase().from('products').update(payload).eq('id', id);
             if (error) throw new Error(error.message);
             statusEl.textContent = 'Product updated!';
         } else {
-            const { error } = await window.supabaseClient.from('products').insert([payload]);
+            const { error } = await getSupabase().from('products').insert([payload]);
             if (error) throw new Error(error.message);
             statusEl.textContent = 'Product added to Shop!';
         }
@@ -356,15 +363,19 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
 });
 
 window.deleteProduct = async (id) => {
-    const { error } = await window.supabaseClient.from('products').delete().eq('id', id);
-    if (error) alert('Failed to delete product: ' + error.message);
+    try {
+        const { error } = await getSupabase().from('products').delete().eq('id', id);
+        if (error) throw new Error(error.message);
+    } catch (err) {
+        alert('Failed to delete product: ' + err.message);
+    }
     loadProducts();
 };
 
 async function loadMessages() {
     const tbody = document.getElementById('messages-tbody');
     try {
-        const { data: msgs, error } = await window.supabaseClient
+        const { data: msgs, error } = await getSupabase()
             .from('contact_messages')
             .select('*')
             .order('created_at', { ascending: false });
@@ -387,15 +398,19 @@ async function loadMessages() {
 }
 
 window.deleteMsg = async (id) => {
-    const { error } = await window.supabaseClient.from('contact_messages').delete().eq('id', id);
-    if (error) alert('Failed to delete message: ' + error.message);
+    try {
+        const { error } = await getSupabase().from('contact_messages').delete().eq('id', id);
+        if (error) throw new Error(error.message);
+    } catch (err) {
+        alert('Failed to delete message: ' + err.message);
+    }
     loadMessages();
 };
 
 async function loadOrders() {
     const tbody = document.getElementById('orders-tbody');
     try {
-        const { data: orders, error } = await window.supabaseClient
+        const { data: orders, error } = await getSupabase()
             .from('orders')
             .select('*')
             .order('created_at', { ascending: false });
@@ -420,8 +435,12 @@ async function loadOrders() {
 }
 
 window.updateOrderStatus = async (id, status) => {
-    const { error } = await window.supabaseClient.from('orders').update({ status }).eq('id', id);
-    if (error) alert('Failed to update status: ' + error.message);
+    try {
+        const { error } = await getSupabase().from('orders').update({ status }).eq('id', id);
+        if (error) throw new Error(error.message);
+    } catch (err) {
+        alert('Failed to update status: ' + err.message);
+    }
 };
 
 checkAuth();
