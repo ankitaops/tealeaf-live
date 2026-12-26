@@ -57,7 +57,7 @@ loginForm.addEventListener('submit', async (e) => {
 logoutBtn.addEventListener('click', showLogin);
 
 async function loadTeas() {
-    const res = await fetch('/api/teas');
+    const res = await fetch('/api/productss');
     const teas = await res.json();
 
     if (!teas.length) {
@@ -119,7 +119,7 @@ teaForm.addEventListener('submit', async (e) => {
         description: document.getElementById('tea-description').value.trim()
     };
 
-    const url = id ? `/api/teas/${id}` : '/api/teas';
+    const url = id ? `/api/products/${id}` : '/api/products';
     const method = id ? 'PUT' : 'POST';
 
     const res = await fetch(url, {
@@ -145,7 +145,7 @@ teaForm.addEventListener('submit', async (e) => {
 window.deleteTea = async function (id) {
     if (!confirm('Delete this tea?')) return;
 
-    const res = await fetch(`/api/teas/${id}`, {
+    const res = await fetch(`/api/productss/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${adminToken}` }
     });
