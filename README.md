@@ -12,7 +12,7 @@
 🛠️ *Tech Stack*
 - Frontend - HTML, CSS, JavaScript
 - Backend - http://Node.js / Express
-- Database - MongoDB
+- Database - Supabase
 
 ## 🚀 How to run
 ```bash
