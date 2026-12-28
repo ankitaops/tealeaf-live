@@ -164,6 +164,7 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
                         <a href="orders.html" class="${page === 'orders.html' ? 'active' : ''}">My Orders</a>
                         <a href="About_us.html" class="${page === 'About_us.html' ? 'active' : ''}">About Us</a>
                         <a href="contact.html" class="${page === 'contact.html' ? 'active' : ''}">Contact</a>
+                        <a href="Benefits.html" class="${page==='Benefits.html'?'active':''}">Benefits</a>
                     </nav>
                     <div class="tl-icons">
                         <button class="tl-icon-btn" id="tl-search-toggle" title="Search">🕵️</button>
@@ -184,6 +185,7 @@ window.TEALEAF_FALLBACK_PRODUCTS = [
                         <a href="orders.html" class="${page === 'orders.html' ? 'active' : ''}">My Orders</a>
                         <a href="About_us.html" class="${page === 'About_us.html' ? 'active' : ''}">About Us</a>
                         <a href="contact.html" class="${page === 'contact.html' ? 'active' : ''}">Contact</a>
+                       <a href="Benefits.html" class="${page==='Benefits.html'?'active':''}">Benefits</a>
                     </nav>
                 </aside>
                 <div class="tl-search-bar" id="tl-search-bar">

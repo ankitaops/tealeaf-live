@@ -18,12 +18,15 @@
 
 <div id="common-footer"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
 <script src="js/common.js"></script>
+
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
     const id = new URLSearchParams(window.location.search).get('id');
     const products = await window.TeaLeaf.getProducts();
-    const tea = products.find((p) => p.id === id) || products[0];
+   const tea = products.find(p => String(p.id) === String(id));
 
     document.getElementById('detail-container').innerHTML = `
         <div class="detail-grid">
