@@ -1,21 +1,24 @@
-# 🍃 TeaLeaf - Fresh Tea, Delivered
 
-*TeaLeaf is a modern tea e-commerce website where users can browse fresh tea, add it to the cart, and checkout easily.*
+# 🍃 TeaLeaf - Premium Tea E-commerce
 
-✨ *Features*
-- 🛍️ Browse tea products
-- 🛒 Add / remove items from cart
-- 💳 Easy checkout
-- 👨‍💼 Admin panel - manage products
-- 📱 Mobile-friendly design
+*A modern tea e-commerce website with a beautiful UI and smooth shopping experience.*
 
-🛠️ *Tech Stack*
+## ✨ Features
+- Browse premium tea products
+- Add / remove items from cart
+- Checkout system
+- Admin panel to manage products
+- User login and signup with Supabase
+
+## 🛠 Tech Stack
 - Frontend - HTML, CSS, JavaScript
-- Backend - http://Node.js / Express
+- Backend - Node.js / Express
 - Database - Supabase
 
-## 🚀 How to run
-```bash
-cd backend
-npm install
-npm start
+## 🚀 How to Run
+1. Clone this repository
+2. Install dependencies
+   npm install
+3. Start the server
+   npm start
+4. Open the website in your browser
